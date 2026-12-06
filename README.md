@@ -26,7 +26,7 @@ I also deployed Plex in a separate LXC container with external media storage and
 
 **What I've worked with:** Proxmox VE, Windows Server 2022, Windows 11 Pro, Active Directory Domain Services, DNS, PowerShell, VirtIO drivers, Debian Linux, and basic network troubleshooting.
 
-**Still to do:** domain-user sign-in, OUs and groups, Group Policy, shared-folder permissions, backup and restore testing, and more support scenarios.
+> **Still to do:** standard domain-user sign-in, OUs and groups, custom Group Policy, shared-folder permissions, and off-host backup redundancy.
 
 [Read the Home Server Lab](./Home-Server-Lab) · [Windows Server deployment](./Home-Server-Lab/docs/windows-server-ad-ds-deployment.md) · [Windows client domain join](./Home-Server-Lab/docs/windows-client-domain-join.md)
 
