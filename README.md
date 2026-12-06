@@ -20,6 +20,10 @@ One of the more useful problems came during the client setup: it could reach the
 
 I also deployed Plex in a separate LXC container with external media storage and documented a Samsung TV playback issue traced to a change in the client's DNS resolver.
 
+>I also tested recovery from Proxmox backups by restoring the domain controller and Windows client onto an isolated virtual network. The restored client failed its machine-account trust check even though DNS and connectivity worked. I repaired the secure channel and verified it after a reboot, then checked Kerberos authentication, SYSVOL, NETLOGON and Group Policy processing.
+>
+> [Read the backup and Active Directory recovery case study](./Home-Server-Lab/docs/active-directory-disaster-recovery.md)
+
 **What I've worked with:** Proxmox VE, Windows Server 2022, Windows 11 Pro, Active Directory Domain Services, DNS, PowerShell, VirtIO drivers, Debian Linux, and basic network troubleshooting.
 
 **Still to do:** domain-user sign-in, OUs and groups, Group Policy, shared-folder permissions, backup and restore testing, and more support scenarios.
