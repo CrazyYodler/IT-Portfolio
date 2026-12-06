@@ -12,13 +12,18 @@ This is a personal homelab, not a production environment.
 
 **Running:** Proxmox VE 9.2; Debian 13 lab container; AdGuard Home container (`192.168.1.11`); Windows Server 2022 domain controller `DC-01` (`192.168.1.12`); Windows 11 Pro client `WIN11-CLIENT` joined to `ad.seasonandsavour.com`. The client's domain secure-channel test returned `True`.
 
-**Next:** test sign-in with a standard domain user, build a small OU/group structure, apply and verify a Group Policy, work through shared-folder permissions, and test backup/recovery. I also have a separate Windows CIM/WMI error to investigate; the domain join itself passed verification.
+> **Recovery milestone (December 5, 2026):** Restored the Windows domain controller and client to isolated VMs, repaired a failed machine secure channel, verified domain administrator authentication, Kerberos, SYSVOL/NETLOGON access and Group Policy processing. Both recovery VMs were shut down after testing.
+>
+> **Next:** standard domain-user sign-in, OUs and groups, custom Group Policy, shared-folder permissions, backup redundancy and the separate CIM/WMI investigation.
 
 ## Read the Windows work
 
 - [Windows Server 2022 and Active Directory deployment](docs/windows-server-ad-ds-deployment.md)
 - [Windows 11 client, DNS troubleshooting, and domain join](docs/windows-client-domain-join.md)
-- [Screenshot evidence and source manifest](images/EVIDENCE-MANIFEST.md)
+- [Active Directory backup and disaster recovery case study](docs/active-directory-disaster-recovery.md)
+- [Proxmox backup and isolated restore procedure](docs/proxmox-backup-restore.md)
+- [Machine-account trust troubleshooting](docs/machine-account-trust-recovery.md)
+- [Recovery network diagram](diagram/recovery-network.md)
 - [Plex Media Server deployment and Samsung TV playback troubleshooting](docs/plex-media-server-and-samsung-tv-troubleshooting.md)
 
 ## Project navigation
@@ -1441,7 +1446,7 @@ The environment will continue to evolve incrementally, with each service tested 
 3. Create small OUs and groups, then apply and verify one Group Policy.
 4. Build a test SMB share with deliberate NTFS/share permission scenarios.
 5. Document support incidents and verify DNS/forwarder behaviour.
-6. Test backup and restore before expanding further.
+6. Verify independent backup storage and repeat recovery testing with a standard domain user.
 
 ## 21-1. Later Expansion
 
@@ -1507,13 +1512,13 @@ This project currently provides hands-on practice with:
 
 This project is a work in progress. The repository will continue to be updated with actual configurations, troubleshooting cases, process documentation, recovery procedures, and additional services as the lab develops.
 
-## 22. Active Directory and Windows 11 Client — Current Milestone
+## 22. Active Directory and Windows 11 Client — Initial Deployment
 
 The lab now includes Windows Server 2022 (`DC-01`, VM 102, `192.168.1.12`) as the first domain controller and DNS server for `ad.seasonandsavour.com`. Windows 11 Pro (`WIN11-CLIENT`, VM 103) was deployed with a VirtIO network adapter and joined to the domain.
 
 Client-side troubleshooting distinguished successful ping and explicit AD DNS lookups from failed default DNS lookups through ISP IPv6 resolvers. After correcting client DNS selection, the AD domain A record and LDAP SRV record resolved through `192.168.1.12`. The domain join was accepted and, following restart, `Test-ComputerSecureChannel` returned `True`.
 
-This is **independent homelab work**, not production administration. A domain-user interactive sign-in and a screenshot of the AD computer object are still pending. An unrelated CIM `Invalid class` query error remains open.
+This is independent homelab work, not production administration. At this stage, domain membership and machine-account trust were verified. Subsequent authentication, Group Policy and recovery testing are documented in Section 23.
 
 - [Windows Server 2022 AD DS deployment and validation](docs/windows-server-ad-ds-deployment.md)
 - [Windows 11 client, DNS investigation and domain join](docs/windows-client-domain-join.md)
@@ -1521,3 +1526,54 @@ This is **independent homelab work**, not production administration. A domain-us
 ![Domain join accepted](images/client-08-domain-join-restart-required.png)
 
 ![Post-restart secure channel validated](images/client-10-secure-channel-verified.png)
+
+---
+
+## 23. Backup and Active Directory Disaster Recovery — December 5, 2026
+
+Having established a working Windows domain, I wanted to find out whether I could recover it from backups and return it to a functional state.
+
+I restored the Windows Server domain controller and Windows 11 workstation as separate virtual machines on an isolated Proxmox network. This allowed me to test recovery without introducing duplicate machine identities onto my live network.
+
+During testing, I encountered a machine-account trust failure between the recovered workstation and domain controller. I worked through the network configuration, DNS resolution and domain authentication before repairing the secure channel.
+
+I then rebooted the workstation and repeated the validation checks to make sure the repair persisted.
+
+### Recovery Results
+
+| Validation | Result |
+| --- | --- |
+| Domain controller restoration | Passed |
+| Windows 11 workstation restoration | Passed |
+| Machine-account trust repair | Passed |
+| Post-reboot secure-channel verification | Passed |
+| Domain administrator authentication | Passed |
+| Kerberos ticket acquisition | Passed |
+| SYSVOL access | Passed |
+| NETLOGON access | Passed |
+| Computer Group Policy refresh | Passed |
+| User Group Policy refresh | Passed |
+| Default Domain Policy application (computer scope) | Verified |
+| Recovery VM shutdown | Completed |
+
+The recovered virtual machines were shut down after testing. The original domain controller remained operational on the live network.
+
+One of the most useful lessons from this exercise was that successfully restoring a virtual machine does not necessarily mean the services inside it are working correctly. I needed to validate authentication, domain trust, shared resources and policy processing separately before considering the Windows recovery test successful.
+
+### Technical Documentation
+
+- [Active Directory disaster recovery case study](docs/active-directory-disaster-recovery.md)
+- [Proxmox backup and restore procedure](docs/proxmox-backup-restore.md)
+- [Machine-account trust troubleshooting and recovery](docs/machine-account-trust-recovery.md)
+- [Isolated recovery network diagram](diagram/recovery-network.md)
+- [Recovery screenshot evidence](images/recovery-2026-12-05/)
+
+### Remaining Work
+
+- Standard domain-user sign-in and account administration
+- Organisational units and security groups
+- Custom Group Policy creation and verification
+- SMB share and NTFS permissions
+- Independent backup redundancy and scheduled recovery testing
+
+The underlying cause of the machine-account trust failure was not conclusively established. This exercise demonstrates successful recovery and functional validation within a personal homelab rather than a production disaster recovery environment.
